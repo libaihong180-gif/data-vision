@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DataVision · 实时数据可视化大屏</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <!-- 背景网格 / 扫描线 / 光晕 -->
+  <div class="bg-layer" aria-hidden="true"></div>
+  <div class="scanline" aria-hidden="true"></div>
+
+  <div class="screen" id="screen" data-theme="dark">
+
+    <!-- ==================== 顶部 ==================== -->
+    <header class="header">
+      <div class="header-side header-left">
+        <div class="status-chip"><span class="status-dot"></span>系统运行正常</div>
+        <div class="header-meta"><span>数据源</span><b>ClickHouse / Kafka</b></div>
+      </div>
+
+      <div class="brand">
+        <div class="brand-wing brand-wing-left" aria-hidden="true"></div>
+        <div class="brand-text">
+          <div class="brand-title" data-text="DataVision 实时数据监控中心">DataVision 实时数据监控中心</div>
+          <div class="brand-sub">REAL-TIME DATA VISUALIZATION COMMAND CENTER</div>
+        </div>
+        <div class="brand-wing brand-wing-right" aria-hidden="true"></div>
+      </div>
+
+      <div class="header-side header-right">
+        <div class="clock-block">
+          <div class="clock-time" id="clockTime">--:--:--</div>
+          <div class="clock-date" id="clockDate">----年--月--日</div>
+        </div>
+        <button class="icon-btn" id="themeBtn" title="切换主题" data-testid="theme-btn">
+          <span class="icon">◐</span><span class="icon-label" id="themeLabel">浅色</span>
+        </button>
+        <button class="icon-btn" id="fullscreenBtn" title="全屏显示" data-testid="fullscreen-btn">
+          <span class="icon">⛶</span><span class="icon-label">全屏</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== KPI 指标卡 ==================== -->
+    <section class="kpi-row" id="kpiRow" data-testid="kpi-row" aria-label="核心指标"></section>
+
+    <!-- ==================== 主图表区 ==================== -->
+    <main class="main">
+      <!-- 左：双线折线 + 柱状 -->
+      <div class="col col-left">
+        <section class="panel" data-testid="panel-line">
+          <div class="panel-head">
+            <div class="panel-title"><i class="title-bar"></i><span>实时交易趋势</span><em>TREND</em></div>
+            <div class="panel-tools"><span class="live-dot"></span>实时刷新</div>
+          </div>
+          <div class="panel-body chart-body">
+            <svg id="lineChart" class="chart-svg" viewBox="0 0 620 268" preserveAspectRatio="none" data-testid="line-chart"></svg>
+          </div>
+        </section>
+
+        <section class="panel" data-testid="panel-bar">
+          <div class="panel-head">
+            <div class="panel-title"><i class="title-bar"></i><span>区域业务对比</span><em>REGION</em></div>
+            <div class="panel-tools">单位：万单</div>
+          </div>
+          <div class="panel-body chart-body">
+            <svg id="barChart" class="chart-svg" viewBox="0 0 620 252" preserveAspectRatio="none" data-testid="bar-chart"></svg>
+          </div>
+        </section>
+      </div>
+
+      <!-- 中：中国地图 -->
+      <section class="panel panel-map" data-testid="panel-map">
+        <div class="panel-head">
+          <div class="panel-title"><i class="title-bar"></i><span>全国业务分布</span><em>GEO DISTRIBUTION</em></div>
+          <div class="panel-tools"><span class="legend-dot" style="background:var(--cyan)"></span>高活跃 <span class="legend-dot" style="background:var(--purple)"></span>常规</div>
+        </div>
+        <div class="panel-body chart-body">
+          <svg id="mapChart" class="chart-svg" viewBox="0 0 620 548" preserveAspectRatio="xMidYMid meet" data-testid="map-chart"></svg>
+          <div class="map-stat" id="mapStat"></div>
+        </div>
+      </section>
+
+      <!-- 右：环形图+仪表盘 / 雷达图 -->
+      <div class="col col-right">
+        <section class="panel panel-combo">
+          <div class="combo-split">
+            <div class="combo-half">
+              <div class="panel-head">
+                <div class="panel-title"><i class="title-bar"></i><span>业务构成</span><em>SHARE</em></div>
+              </div>
+              <div class="panel-body chart-body">
+                <svg id="pieChart" class="chart-svg" viewBox="0 0 300 270" preserveAspectRatio="xMidYMid meet" data-testid="pie-chart"></svg>
+              </div>
+            </div>
+            <div class="combo-half">
+              <div class="panel-head">
+                <div class="panel-title"><i class="title-bar"></i><span>目标达成</span><em>GOAL</em></div>
+              </div>
+              <div class="panel-body chart-body">
+                <svg id="gaugeChart" class="chart-svg" viewBox="0 0 300 270" preserveAspectRatio="xMidYMid meet" data-testid="gauge-chart"></svg>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" data-testid="panel-radar">
+          <div class="panel-head">
+            <div class="panel-title"><i class="title-bar"></i><span>多维能力评估</span><em>RADAR</em></div>
+            <div class="panel-tools">本季度 / 上季度</div>
+          </div>
+          <div class="panel-body chart-body">
+            <svg id="radarChart" class="chart-svg" viewBox="0 0 620 252" preserveAspectRatio="xMidYMid meet" data-testid="radar-chart"></svg>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ==================== 底部区 ==================== -->
+    <footer class="bottom">
+      <section class="panel" data-testid="panel-feed">
+        <div class="panel-head">
+          <div class="panel-title"><i class="title-bar"></i><span>实时事件流水</span><em>LIVE FEED</em></div>
+          <div class="panel-tools"><span class="live-dot"></span><span id="feedCount">0</span> 条事件</div>
+        </div>
+        <div class="panel-body feed-body">
+          <ul class="feed-list" id="feedList" data-testid="feed-list"></ul>
+        </div>
+      </section>
+
+      <section class="panel" data-testid="panel-words">
+        <div class="panel-head">
+          <div class="panel-title"><i class="title-bar"></i><span>热点关键词</span><em>HOT WORDS</em></div>
+        </div>
+        <div class="panel-body words-body" id="wordCloud" data-testid="word-cloud"></div>
+      </section>
+
+      <section class="panel" data-testid="panel-heat">
+        <div class="panel-head">
+          <div class="panel-title"><i class="title-bar"></i><span>时段活跃热力</span><em>HEATMAP</em></div>
+          <div class="panel-tools">00:00 — 24:00</div>
+        </div>
+        <div class="panel-body heat-body">
+          <div class="heat-grid" id="heatGrid" data-testid="heat-grid"></div>
+          <div class="heat-axis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+        </div>
+      </section>
+    </footer>
+
+    <!-- 底部状态条 -->
+    <div class="footer-bar">
+      <span>DATAVISION · DATA OBSERVABILITY PLATFORM</span>
+      <span id="updateInfo">数据更新于 --:--:--</span>
+      <span>REV <b id="revisionNo">0</b> · 自动刷新间隔 2s</span>
+    </div>
+
+  </div>
+
+  <!-- 悬浮提示 -->
+  <div class="tooltip" id="tooltip" data-testid="tooltip"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
